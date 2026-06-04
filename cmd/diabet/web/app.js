@@ -7,6 +7,13 @@ const state = {
 };
 
 const fmt = (value, digits = 1) => value == null ? "-" : Number(value).toFixed(digits);
+const fmtDateTime = value => new Date(value).toLocaleString("ru-RU", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
 
 async function api(path, options = {}) {
   const res = await fetch(path, {
@@ -136,10 +143,13 @@ async function renderHistory() {
   const list = document.getElementById("historyList");
   list.innerHTML = meals.map(m => `
     <article class="history-card">
-      <h3>${new Date(m.eatenAt).toLocaleString()}</h3>
+      <h3>${fmtDateTime(m.eatenAt)}</h3>
       <p>У: ${fmt(m.totalCarbsG)} г, Б: ${fmt(m.totalProteinG)} г, Ж: ${fmt(m.totalFatG)} г, БЖЕ: ${fmt(m.proteinFatUnits)}, инсулин: ${fmt(m.insulinTotalUnits, 2)} ед.</p>
       <ul>${m.items.map(i => `<li>${escapeHtml(i.nameSnapshot)} - ${fmt(i.weightG, 0)} г</li>`).join("")}</ul>
-      <div class="row"><button class="secondary" onclick="repeatMeal('${m.id}')">Повторить</button></div>
+      <div class="row">
+        <button class="secondary" onclick="repeatMeal('${m.id}')">Повторить</button>
+        <button class="danger" onclick="deleteMeal('${m.id}')">Удалить</button>
+      </div>
     </article>`).join("");
   window._historyMeals = meals;
 }
@@ -209,6 +219,11 @@ window.editProduct = id => fillForm("productForm", state.products.find(p => p.id
 window.editDish = id => fillForm("dishForm", state.dishes.find(d => d.id === id));
 window.deleteProduct = async id => { await api(`/api/products?id=${encodeURIComponent(id)}`, { method: "DELETE" }); await loadAll(); };
 window.deleteDish = async id => { await api(`/api/dishes?id=${encodeURIComponent(id)}`, { method: "DELETE" }); await loadAll(); };
+window.deleteMeal = async id => {
+  if (!confirm("Удалить прием из истории?")) return;
+  await api(`/api/meals?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+  await renderHistory();
+};
 window.repeatMeal = id => {
   const meal = window._historyMeals.find(x => x.id === id);
   state.mealItems = meal.items.map(i => ({ ...i, id: "", mealId: "" }));

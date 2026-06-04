@@ -98,6 +98,11 @@ func (r *MealRepo) List(limit int) ([]domain.Meal, error) {
 	return meals, rows.Err()
 }
 
+func (r *MealRepo) Delete(id string) error {
+	_, err := r.db.Exec(`DELETE FROM meals WHERE id=?`, id)
+	return err
+}
+
 func scanMeal(rows *sql.Rows) (domain.Meal, error) {
 	var meal domain.Meal
 	var eatenAt, created, updated string

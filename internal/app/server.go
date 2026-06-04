@@ -33,6 +33,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("POST /api/calculate", s.calculate)
 	mux.HandleFunc("POST /api/meals", s.saveMeal)
 	mux.HandleFunc("GET /api/meals", s.meals)
+	mux.HandleFunc("DELETE /api/meals", s.deleteMeal)
 	mux.HandleFunc("GET /api/export", s.export)
 	mux.Handle("/", s.static)
 	return mux
@@ -119,6 +120,10 @@ func (s *Server) meals(w http.ResponseWriter, r *http.Request) {
 	limit, _ := strconv.Atoi(r.URL.Query().Get("limit"))
 	meals, err := s.service.Meals.List(limit)
 	writeResult(w, meals, err)
+}
+
+func (s *Server) deleteMeal(w http.ResponseWriter, r *http.Request) {
+	writeResult(w, map[string]bool{"ok": true}, s.service.Meals.Delete(r.URL.Query().Get("id")))
 }
 
 func (s *Server) export(w http.ResponseWriter, _ *http.Request) {

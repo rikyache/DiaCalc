@@ -14,13 +14,13 @@ type NutritionTotal struct {
 }
 
 type InsulinResult struct {
-	FoodUnits            float64  `json:"foodUnits"`
-	ProteinFatUnits      *float64 `json:"proteinFatUnits"`
-	ProteinFatDoseUnits  *float64 `json:"proteinFatDoseUnits"`
-	CorrectionUnits      float64  `json:"correctionUnits"`
-	TotalRawUnits        float64  `json:"totalRawUnits"`
-	TotalUnits           float64  `json:"totalUnits"`
-	BreadUnits           *float64 `json:"breadUnits"`
+	FoodUnits           float64  `json:"foodUnits"`
+	ProteinFatUnits     *float64 `json:"proteinFatUnits"`
+	ProteinFatDoseUnits *float64 `json:"proteinFatDoseUnits"`
+	CorrectionUnits     float64  `json:"correctionUnits"`
+	TotalRawUnits       float64  `json:"totalRawUnits"`
+	TotalUnits          float64  `json:"totalUnits"`
+	BreadUnits          *float64 `json:"breadUnits"`
 }
 
 func NutritionForWeight(carbsPer100g, proteinPer100g, fatPer100g float64, kcalPer100g *float64, weightG float64) NutritionTotal {

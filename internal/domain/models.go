@@ -56,24 +56,24 @@ type MealItem struct {
 }
 
 type Meal struct {
-	ID                       string     `json:"id"`
-	EatenAt                  time.Time  `json:"eatenAt"`
-	Items                    []MealItem `json:"items"`
-	GlucoseBeforeMmolL       *float64   `json:"glucoseBeforeMmolL"`
-	TargetGlucoseMmolL       *float64   `json:"targetGlucoseMmolL"`
-	TotalCarbsG              float64    `json:"totalCarbsG"`
-	TotalProteinG            float64    `json:"totalProteinG"`
-	TotalFatG                float64    `json:"totalFatG"`
-	TotalKcal                *float64   `json:"totalKcal"`
-	BreadUnits               *float64   `json:"breadUnits"`
-	ProteinFatUnits          *float64   `json:"proteinFatUnits"`
-	InsulinFoodUnits         float64    `json:"insulinFoodUnits"`
-	InsulinProteinFatUnits   *float64   `json:"insulinProteinFatUnits"`
-	InsulinCorrectionUnits   float64    `json:"insulinCorrectionUnits"`
-	InsulinTotalUnits        float64    `json:"insulinTotalUnits"`
-	InsulinTotalRawUnits     float64    `json:"insulinTotalRawUnits"`
-	InsulinActualUnits       *float64   `json:"insulinActualUnits"`
-	Notes                    string     `json:"notes"`
-	CreatedAt                time.Time  `json:"createdAt"`
-	UpdatedAt                time.Time  `json:"updatedAt"`
+	ID                     string     `json:"id"`
+	EatenAt                time.Time  `json:"eatenAt"`
+	Items                  []MealItem `json:"items"`
+	GlucoseBeforeMmolL     *float64   `json:"glucoseBeforeMmolL"`
+	TargetGlucoseMmolL     *float64   `json:"targetGlucoseMmolL"`
+	TotalCarbsG            float64    `json:"totalCarbsG"`
+	TotalProteinG          float64    `json:"totalProteinG"`
+	TotalFatG              float64    `json:"totalFatG"`
+	TotalKcal              *float64   `json:"totalKcal"`
+	BreadUnits             *float64   `json:"breadUnits"`
+	ProteinFatUnits        *float64   `json:"proteinFatUnits"`
+	InsulinFoodUnits       float64    `json:"insulinFoodUnits"`
+	InsulinProteinFatUnits *float64   `json:"insulinProteinFatUnits"`
+	InsulinCorrectionUnits float64    `json:"insulinCorrectionUnits"`
+	InsulinTotalUnits      float64    `json:"insulinTotalUnits"`
+	InsulinTotalRawUnits   float64    `json:"insulinTotalRawUnits"`
+	InsulinActualUnits     *float64   `json:"insulinActualUnits"`
+	Notes                  string     `json:"notes"`
+	CreatedAt              time.Time  `json:"createdAt"`
+	UpdatedAt              time.Time  `json:"updatedAt"`
 }

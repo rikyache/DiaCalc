@@ -29,6 +29,7 @@ type SettingsRepository interface {
 type MealRepository interface {
 	Save(meal domain.Meal) error
 	List(limit int) ([]domain.Meal, error)
+	Delete(id string) error
 }
 
 type Service struct {
