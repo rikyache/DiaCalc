@@ -71,14 +71,28 @@
           <input name="id" type="hidden">
           <input name="name" placeholder="Название" required>
           <input name="brand" placeholder="Бренд">
-          <input name="category" placeholder="Категория">
+          <select name="category">
+            <option value="">Категория</option>
+            <option>Хлеб и выпечка</option>
+            <option>Крупы, паста, гарниры</option>
+            <option>Молочные продукты</option>
+            <option>Мясо, рыба, яйца</option>
+            <option>Овощи</option>
+            <option>Фрукты и ягоды</option>
+            <option>Сладости</option>
+            <option>Напитки</option>
+            <option>Готовые продукты</option>
+            <option>Соусы и масла</option>
+            <option>Прочее</option>
+          </select>
           <input name="carbsPer100g" type="number" min="0" step="0.1" placeholder="У на 100 г" required>
-          <input name="proteinPer100g" type="number" min="0" step="0.1" placeholder="Б на 100 г" required>
-          <input name="fatPer100g" type="number" min="0" step="0.1" placeholder="Ж на 100 г" required>
-          <input name="kcalPer100g" type="number" min="0" step="1" placeholder="Ккал">
+          <input name="proteinPer100g" type="number" min="0" step="0.1" placeholder="Б на 100 г, необяз.">
+          <input name="fatPer100g" type="number" min="0" step="0.1" placeholder="Ж на 100 г, необяз.">
+          <input name="kcalPer100g" type="number" min="0" step="1" placeholder="Ккал, необяз.">
           <input name="notes" placeholder="Заметки">
           <button>Сохранить продукт</button>
         </form>
+        <p class="hint">Хлеб, молоко, яблоко или макароны - это продукты. Суп, бутерброд или домашняя каша из нескольких ингредиентов - это блюда.</p>
         <table>
           <thead><tr><th>Название</th><th>Категория</th><th>У</th><th>Б</th><th>Ж</th><th></th></tr></thead>
           <tbody id="productsTable"></tbody>
@@ -95,14 +109,27 @@
         <form id="dishForm" class="form-grid">
           <input name="id" type="hidden">
           <input name="name" placeholder="Название" required>
-          <input name="category" placeholder="Категория">
+          <select name="category">
+            <option value="">Категория</option>
+            <option>Хлеб и выпечка</option>
+            <option>Крупы, паста, гарниры</option>
+            <option>Молочные продукты</option>
+            <option>Мясо, рыба, яйца</option>
+            <option>Овощи</option>
+            <option>Фрукты и ягоды</option>
+            <option>Сладости</option>
+            <option>Напитки</option>
+            <option>Готовые продукты</option>
+            <option>Соусы и масла</option>
+            <option>Прочее</option>
+          </select>
           <input name="totalWeightG" type="number" min="1" step="1" value="100" placeholder="Вес блюда">
           <input name="carbsPer100g" type="number" min="0" step="0.1" placeholder="У на 100 г" required>
-          <input name="proteinPer100g" type="number" min="0" step="0.1" placeholder="Б на 100 г" required>
-          <input name="fatPer100g" type="number" min="0" step="0.1" placeholder="Ж на 100 г" required>
-          <input name="kcalPer100g" type="number" min="0" step="1" placeholder="Ккал">
+          <input name="proteinPer100g" type="number" min="0" step="0.1" placeholder="Б на 100 г, необяз.">
+          <input name="fatPer100g" type="number" min="0" step="0.1" placeholder="Ж на 100 г, необяз.">
           <button>Сохранить блюдо</button>
         </form>
+        <p class="hint">Блюдо - это сохраненная еда, которую удобно потом выбирать порцией: суп, салат, бутерброд, домашняя каша.</p>
         <table>
           <thead><tr><th>Название</th><th>Категория</th><th>У</th><th>Б</th><th>Ж</th><th></th></tr></thead>
           <tbody id="dishesTable"></tbody>
@@ -124,18 +151,38 @@
         <p>Коэффициенты, по которым выполняется расчет.</p>
       </header>
       <div class="panel">
-        <form id="settingsForm" class="form-grid">
-          <input name="carbRatioGPerUnit" type="number" min="0.1" step="0.1" placeholder="ICR: г углеводов на 1 ед.">
-          <input name="insulinSensitivityMmolPerUnit" type="number" min="0.1" step="0.1" placeholder="ISF: ммоль/л на 1 ед.">
-          <input name="targetGlucoseMmolL" type="number" min="0.1" step="0.1" placeholder="Целевой сахар">
-          <select name="doseRoundingStep">
-            <option value="1">Округлять до 1 ед.</option>
-            <option value="0.5">Округлять до 0.5 ед.</option>
-            <option value="0.25">Округлять до 0.25 ед.</option>
-          </select>
-          <input name="carbsPerBreadUnit" type="number" min="1" step="1" placeholder="Углеводов в 1 ХЕ">
-          <label><input name="enableBreadUnits" type="checkbox"> Считать ХЕ</label>
-          <label><input name="subtractNegativeCorrectionAuto" type="checkbox"> Вычитать отрицательную коррекцию автоматически</label>
+        <form id="settingsForm" class="form-grid settings-grid">
+          <label class="field">
+            <span>Углеводный коэффициент</span>
+            <input name="carbRatioGPerUnit" type="number" min="0.1" step="0.1">
+            <small>Сколько граммов углеводов покрывает 1 единица инсулина. Например: 10 г на 1 ед.</small>
+          </label>
+          <label class="field">
+            <span>Чувствительность к инсулину</span>
+            <input name="insulinSensitivityMmolPerUnit" type="number" min="0.1" step="0.1">
+            <small>На сколько ммоль/л 1 единица инсулина обычно снижает сахар. Например: 2 ммоль/л.</small>
+          </label>
+          <label class="field">
+            <span>Целевой сахар</span>
+            <input name="targetGlucoseMmolL" type="number" min="0.1" step="0.1">
+            <small>К какому сахару считать коррекцию. Например: 6 ммоль/л.</small>
+          </label>
+          <label class="field">
+            <span>Округление дозы</span>
+            <select name="doseRoundingStep">
+              <option value="1">До 1 ед.</option>
+              <option value="0.5">До 0.5 ед.</option>
+              <option value="0.25">До 0.25 ед.</option>
+            </select>
+            <small>Шаг, с которым можно реально набрать дозу на шприц-ручке или помпе.</small>
+          </label>
+          <label class="field">
+            <span>Углеводов в 1 ХЕ</span>
+            <input name="carbsPerBreadUnit" type="number" min="1" step="1">
+            <small>Обычно используют 10 г или 12 г углеводов в одной хлебной единице.</small>
+          </label>
+          <label class="check-field"><input name="enableBreadUnits" type="checkbox"> Показывать хлебные единицы в расчете</label>
+          <label class="check-field"><input name="subtractNegativeCorrectionAuto" type="checkbox"> Автоматически вычитать отрицательную коррекцию, если сахар ниже цели</label>
           <button>Сохранить настройки</button>
         </form>
       </div>

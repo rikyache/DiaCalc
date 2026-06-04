@@ -23,6 +23,9 @@ function formData(form) {
   for (const key of ["carbsPer100g", "proteinPer100g", "fatPer100g", "kcalPer100g", "totalWeightG", "carbRatioGPerUnit", "insulinSensitivityMmolPerUnit", "targetGlucoseMmolL", "doseRoundingStep", "carbsPerBreadUnit"]) {
     if (key in raw) raw[key] = raw[key] === "" ? null : Number(raw[key]);
   }
+  for (const key of ["proteinPer100g", "fatPer100g"]) {
+    if (key in raw && raw[key] === null) raw[key] = 0;
+  }
   if ("enableBreadUnits" in form.elements) raw.enableBreadUnits = form.elements.enableBreadUnits.checked;
   if ("subtractNegativeCorrectionAuto" in form.elements) raw.subtractNegativeCorrectionAuto = form.elements.subtractNegativeCorrectionAuto.checked;
   if (raw.kcalPer100g === null) raw.kcalPer100g = null;
@@ -119,7 +122,7 @@ function renderTotals(meal) {
   box.innerHTML = `
     <div class="metric"><span>Углеводы</span><strong>${fmt(meal.totalCarbsG)} г</strong></div>
     <div class="metric"><span>Белки / жиры</span><strong>${fmt(meal.totalProteinG)} / ${fmt(meal.totalFatG)} г</strong></div>
-    <div class="metric"><span>Ккал / ХЕ</span><strong>${fmt(meal.totalKcal)} / ${fmt(meal.breadUnits)}</strong></div>
+    <div class="metric"><span>Хлебные единицы</span><strong>${fmt(meal.breadUnits)}</strong></div>
     <div class="metric"><span>Инсулин на еду</span><strong>${fmt(meal.insulinFoodUnits, 2)} ед.</strong></div>
     <div class="metric"><span>Коррекция</span><strong>${fmt(meal.insulinCorrectionUnits, 2)} ед.</strong></div>
     <div class="metric"><span>Итого</span><strong>${fmt(meal.insulinTotalUnits, 2)} ед.</strong></div>`;
