@@ -4,7 +4,7 @@ import (
 	"database/sql"
 	"time"
 
-	"diabet/internal/domain"
+	"diacalc/internal/domain"
 )
 
 type MealRepo struct {

@@ -2,11 +2,12 @@ package service
 
 import (
 	"errors"
+	"strconv"
 	"strings"
 	"time"
 
-	"diabet/internal/calc"
-	"diabet/internal/domain"
+	"diacalc/internal/calc"
+	"diacalc/internal/domain"
 )
 
 type ProductRepository interface {
@@ -104,6 +105,19 @@ type CalculateMealRequest struct {
 	Notes              string            `json:"notes"`
 }
 
+type ImportProductsRequest struct {
+	Products      []domain.Product `json:"products"`
+	DuplicateMode string           `json:"duplicateMode"`
+}
+
+type ImportProductsResult struct {
+	Total    int      `json:"total"`
+	Imported int      `json:"imported"`
+	Skipped  int      `json:"skipped"`
+	Invalid  int      `json:"invalid"`
+	Errors   []string `json:"errors"`
+}
+
 func (s *Service) CalculateMeal(req CalculateMealRequest) (domain.Meal, error) {
 	if len(req.Items) == 0 {
 		return domain.Meal{}, errors.New("meal has no items")
@@ -161,6 +175,69 @@ func (s *Service) SaveMeal(req CalculateMealRequest) (domain.Meal, error) {
 		meal.Items[i].MealID = meal.ID
 	}
 	return meal, s.Meals.Save(meal)
+}
+
+func (s *Service) ImportProducts(req ImportProductsRequest) (ImportProductsResult, error) {
+	mode := strings.TrimSpace(req.DuplicateMode)
+	if mode == "" {
+		mode = "skip"
+	}
+	if mode != "skip" && mode != "update" && mode != "duplicate" {
+		return ImportProductsResult{}, errors.New("unsupported duplicate mode")
+	}
+
+	existing, err := s.Products.List("")
+	if err != nil {
+		return ImportProductsResult{}, err
+	}
+	existingByKey := make(map[string]domain.Product, len(existing))
+	for _, product := range existing {
+		existingByKey[productKey(product.Name, product.Brand)] = product
+	}
+
+	result := ImportProductsResult{Total: len(req.Products)}
+	for index, product := range req.Products {
+		product.Name = strings.TrimSpace(product.Name)
+		product.Brand = strings.TrimSpace(product.Brand)
+		product.Category = strings.TrimSpace(product.Category)
+		if product.Name == "" {
+			result.Invalid++
+			result.Errors = append(result.Errors, "row "+strconv.Itoa(index+1)+": product name is required")
+			continue
+		}
+		if product.CarbsPer100g < 0 || product.ProteinPer100g < 0 || product.FatPer100g < 0 {
+			result.Invalid++
+			result.Errors = append(result.Errors, "row "+strconv.Itoa(index+1)+": nutrition values cannot be negative")
+			continue
+		}
+
+		key := productKey(product.Name, product.Brand)
+		if matched, ok := existingByKey[key]; ok {
+			switch mode {
+			case "skip":
+				result.Skipped++
+				continue
+			case "update":
+				product.ID = matched.ID
+			case "duplicate":
+				product.ID = ""
+			}
+		}
+
+		saved, err := s.SaveProduct(product)
+		if err != nil {
+			result.Invalid++
+			result.Errors = append(result.Errors, "row "+strconv.Itoa(index+1)+": "+err.Error())
+			continue
+		}
+		existingByKey[productKey(saved.Name, saved.Brand)] = saved
+		result.Imported++
+	}
+	return result, nil
+}
+
+func productKey(name, brand string) string {
+	return strings.ToLower(strings.TrimSpace(name)) + "|" + strings.ToLower(strings.TrimSpace(brand))
 }
 
 func newID(prefix string) string {

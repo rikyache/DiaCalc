@@ -3,7 +3,7 @@ package calc
 import (
 	"testing"
 
-	"diabet/internal/domain"
+	"diacalc/internal/domain"
 )
 
 func TestNutritionForWeight(t *testing.T) {

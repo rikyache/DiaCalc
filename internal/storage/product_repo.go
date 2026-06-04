@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"diabet/internal/domain"
+	"diacalc/internal/domain"
 )
 
 type ProductRepo struct {

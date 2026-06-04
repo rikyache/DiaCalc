@@ -121,6 +121,12 @@ input, select { padding: 0 10px; background: #fff; color: #1c2430; }
   border-radius: 7px;
   padding: 10px 12px;
 }
+.hint.compact {
+  margin-bottom: 0;
+}
+.import-box {
+  margin-bottom: 16px;
+}
 
 table { width: 100%; border-collapse: collapse; }
 th, td { padding: 10px 8px; border-bottom: 1px solid #e5eaf0; text-align: left; vertical-align: middle; }

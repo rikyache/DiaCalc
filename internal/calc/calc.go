@@ -3,7 +3,7 @@ package calc
 import (
 	"math"
 
-	"diabet/internal/domain"
+	"diacalc/internal/domain"
 )
 
 type NutritionTotal struct {

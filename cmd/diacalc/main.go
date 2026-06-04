@@ -12,17 +12,17 @@ import (
 	"runtime"
 	"time"
 
-	"diabet/internal/app"
-	"diabet/internal/domain"
-	"diabet/internal/service"
-	"diabet/internal/storage"
+	"diacalc/internal/app"
+	"diacalc/internal/domain"
+	"diacalc/internal/service"
+	"diacalc/internal/storage"
 )
 
 //go:embed web/*
 var webFiles embed.FS
 
 func main() {
-	dbPath := filepath.Join("data", "diabet.db")
+	dbPath := filepath.Join("data", "diacalc.db")
 	if err := os.MkdirAll(filepath.Dir(dbPath), 0o755); err != nil {
 		log.Fatal(err)
 	}
@@ -55,7 +55,7 @@ func main() {
 		_ = openBrowser(url)
 	}()
 
-	fmt.Println("DiaBET MVP is running:", url)
+	fmt.Println("DiaCalc is running:", url)
 	fmt.Println("SQLite database:", dbPath)
 	log.Fatal(http.ListenAndServe(addr, server.Routes()))
 }

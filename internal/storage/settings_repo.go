@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"time"
 
-	"diabet/internal/domain"
+	"diacalc/internal/domain"
 )
 
 type SettingsRepo struct {

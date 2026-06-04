@@ -1,11 +1,11 @@
-# DiaBET MVP
+# DiaCalc
 
 Минимальный локальный MVP калькулятора питания и инсулина для Windows.
 
 ## Запуск
 
 ```powershell
-go run ./cmd/diabet
+go run ./cmd/diacalc
 ```
 
 Откройте:
@@ -17,7 +17,7 @@ http://127.0.0.1:4787
 База SQLite создается автоматически:
 
 ```text
-data/diabet.db
+data/diacalc.db
 ```
 
 ## Проверка
@@ -30,3 +30,4 @@ go test ./...
 
 - Архитектура MVP: `docs/mvp-architecture.md`
 - Журнал разработки: `docs/development-log.md`
+- Пример JSON для импорта продуктов: `docs/product-import-example.json`

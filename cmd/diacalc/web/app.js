@@ -4,6 +4,7 @@ const state = {
   settings: null,
   mealItems: [],
   lastMeal: null,
+  importProducts: [],
 };
 
 const fmt = (value, digits = 1) => value == null ? "-" : Number(value).toFixed(digits);
@@ -80,6 +81,47 @@ function renderProducts() {
         <button class="danger" onclick="deleteProduct('${p.id}')">Удалить</button>
       </td>
     </tr>`).join("");
+}
+
+function normalizeImportedProduct(raw) {
+  const numberValue = (...keys) => {
+    for (const key of keys) {
+      if (raw[key] !== undefined && raw[key] !== null && raw[key] !== "") return Number(raw[key]);
+    }
+    return null;
+  };
+  const kcal = numberValue("kcalPer100g", "kcal_per_100g", "kcal");
+  return {
+    name: String(raw.name ?? raw.title ?? "").trim(),
+    brand: String(raw.brand ?? raw.manufacturer ?? "").trim(),
+    category: String(raw.category ?? "").trim(),
+    carbsPer100g: numberValue("carbsPer100g", "carbs_per_100g", "carbs") ?? -1,
+    proteinPer100g: numberValue("proteinPer100g", "protein_per_100g", "protein") ?? 0,
+    fatPer100g: numberValue("fatPer100g", "fat_per_100g", "fat") ?? 0,
+    kcalPer100g: kcal,
+    notes: String(raw.notes ?? "").trim(),
+  };
+}
+
+function productKey(product) {
+  return `${String(product.name || "").trim().toLowerCase()}|${String(product.brand || "").trim().toLowerCase()}`;
+}
+
+function renderImportPreview(products) {
+  const preview = document.getElementById("importPreview");
+  const existing = new Set(state.products.map(productKey));
+  let valid = 0;
+  let duplicates = 0;
+  let invalid = 0;
+  for (const product of products) {
+    if (!product.name || product.carbsPer100g < 0 || product.proteinPer100g < 0 || product.fatPer100g < 0 || Number.isNaN(product.carbsPer100g)) {
+      invalid++;
+      continue;
+    }
+    valid++;
+    if (existing.has(productKey(product))) duplicates++;
+  }
+  preview.textContent = `Найдено: ${products.length}. Валидных: ${valid}. Дублей: ${duplicates}. Ошибок: ${invalid}.`;
 }
 
 function renderDishes() {
@@ -265,6 +307,43 @@ document.getElementById("productForm").addEventListener("submit", async e => {
   e.preventDefault();
   await api("/api/products", { method: "POST", body: JSON.stringify(formData(e.target)) });
   e.target.reset();
+  await loadAll();
+});
+document.getElementById("productImportFile").addEventListener("change", async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  let raw;
+  try {
+    raw = JSON.parse(await file.text());
+  } catch {
+    document.getElementById("importPreview").textContent = "Не удалось прочитать JSON-файл.";
+    state.importProducts = [];
+    return;
+  }
+  const rows = Array.isArray(raw) ? raw : Array.isArray(raw.products) ? raw.products : [];
+  if (rows.length === 0) {
+    document.getElementById("importPreview").textContent = "В файле не найден массив продуктов.";
+    state.importProducts = [];
+    return;
+  }
+  state.importProducts = rows.map(normalizeImportedProduct);
+  renderImportPreview(state.importProducts);
+});
+document.getElementById("importProducts").addEventListener("click", async () => {
+  if (state.importProducts.length === 0) {
+    document.getElementById("importPreview").textContent = "Сначала выберите JSON-файл с продуктами.";
+    return;
+  }
+  const result = await api("/api/import/products", {
+    method: "POST",
+    body: JSON.stringify({
+      products: state.importProducts,
+      duplicateMode: document.getElementById("productImportMode").value,
+    }),
+  });
+  document.getElementById("importPreview").textContent = `Импорт завершен. Добавлено/обновлено: ${result.imported}. Пропущено: ${result.skipped}. Ошибок: ${result.invalid}.`;
+  state.importProducts = [];
+  document.getElementById("productImportFile").value = "";
   await loadAll();
 });
 document.getElementById("dishForm").addEventListener("submit", async e => {

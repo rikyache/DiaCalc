@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"strconv"
 
-	"diabet/internal/domain"
-	"diabet/internal/service"
+	"diacalc/internal/domain"
+	"diacalc/internal/service"
 )
 
 type Server struct {
@@ -25,6 +25,7 @@ func (s *Server) Routes() http.Handler {
 	mux.HandleFunc("GET /api/products", s.products)
 	mux.HandleFunc("POST /api/products", s.saveProduct)
 	mux.HandleFunc("DELETE /api/products", s.deleteProduct)
+	mux.HandleFunc("POST /api/import/products", s.importProducts)
 	mux.HandleFunc("GET /api/dishes", s.dishes)
 	mux.HandleFunc("POST /api/dishes", s.saveDish)
 	mux.HandleFunc("DELETE /api/dishes", s.deleteDish)
@@ -60,6 +61,16 @@ func (s *Server) saveProduct(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) deleteProduct(w http.ResponseWriter, r *http.Request) {
 	writeResult(w, map[string]bool{"ok": true}, s.service.Products.Delete(r.URL.Query().Get("id")))
+}
+
+func (s *Server) importProducts(w http.ResponseWriter, r *http.Request) {
+	var req service.ImportProductsRequest
+	if err := readJSON(r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+	result, err := s.service.ImportProducts(req)
+	writeResult(w, result, err)
 }
 
 func (s *Server) dishes(w http.ResponseWriter, r *http.Request) {

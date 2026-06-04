@@ -3,14 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>DiaBET MVP</title>
+  <title>DiaCalc</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <aside class="sidebar">
     <div class="brand">
-      <strong>DiaBET</strong>
-      <span>MVP</span>
+      <strong>DiaCalc</strong>
     </div>
     <nav>
       <button class="nav active" data-tab="calculator">Калькулятор</button>
@@ -93,6 +92,18 @@
           <button>Сохранить продукт</button>
         </form>
         <p class="hint">Хлеб, молоко, яблоко или макароны - это продукты. Суп, бутерброд или домашняя каша из нескольких ингредиентов - это блюда.</p>
+        <div class="import-box">
+          <div class="row">
+            <input id="productImportFile" type="file" accept="application/json,.json">
+            <select id="productImportMode">
+              <option value="skip">Дубли: пропустить</option>
+              <option value="update">Дубли: обновить</option>
+              <option value="duplicate">Дубли: создать копии</option>
+            </select>
+            <button id="importProducts" type="button" class="secondary">Импортировать</button>
+          </div>
+          <p id="importPreview" class="hint compact">Формат: массив продуктов или объект с полем products. Обязательные поля: name и carbsPer100g.</p>
+        </div>
         <table>
           <thead><tr><th>Название</th><th>Категория</th><th>У</th><th>Б</th><th>Ж</th><th></th></tr></thead>
           <tbody id="productsTable"></tbody>

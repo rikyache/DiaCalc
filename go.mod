@@ -1,4 +1,4 @@
-module diabet
+module diacalc
 
 go 1.23
 
