@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DiaBET MVP</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <strong>DiaBET</strong>
+      <span>MVP</span>
+    </div>
+    <nav>
+      <button class="nav active" data-tab="calculator">Калькулятор</button>
+      <button class="nav" data-tab="products">Продукты</button>
+      <button class="nav" data-tab="dishes">Блюда</button>
+      <button class="nav" data-tab="history">История</button>
+      <button class="nav" data-tab="settings">Настройки</button>
+    </nav>
+    <a class="export" href="/api/export" target="_blank">Экспорт JSON</a>
+  </aside>
+
+  <main>
+    <section id="calculator" class="tab active">
+      <header>
+        <h1>Калькулятор приема пищи</h1>
+        <p>Добавьте продукты или блюда, укажите вес и сахар перед едой.</p>
+      </header>
+      <div class="grid two">
+        <div class="panel">
+          <h2>Добавить позицию</h2>
+          <div class="row">
+            <select id="sourceSelect"></select>
+            <input id="itemWeight" type="number" min="1" step="1" value="100" placeholder="Вес, г">
+            <button id="addItem">Добавить</button>
+          </div>
+          <table>
+            <thead><tr><th>Позиция</th><th>Вес</th><th>У</th><th>Б</th><th>Ж</th><th></th></tr></thead>
+            <tbody id="mealItems"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h2>Расчет</h2>
+          <div class="row">
+            <input id="glucose" type="number" min="0" step="0.1" placeholder="Сахар, ммоль/л">
+            <input id="mealNotes" placeholder="Заметки">
+          </div>
+          <div id="totals" class="totals"></div>
+          <div class="row">
+            <button id="calculateMeal">Пересчитать</button>
+            <button id="saveMeal">Сохранить прием</button>
+          </div>
+          <p id="calcMessage" class="message"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="products" class="tab">
+      <header>
+        <h1>Продукты</h1>
+        <p>Локальная база продуктов с БЖУ на 100 г.</p>
+      </header>
+      <div class="panel">
+        <div class="row">
+          <input id="productSearch" placeholder="Поиск">
+          <button id="reloadProducts">Обновить</button>
+        </div>
+        <form id="productForm" class="form-grid">
+          <input name="id" type="hidden">
+          <input name="name" placeholder="Название" required>
+          <input name="brand" placeholder="Бренд">
+          <input name="category" placeholder="Категория">
+          <input name="carbsPer100g" type="number" min="0" step="0.1" placeholder="У на 100 г" required>
+          <input name="proteinPer100g" type="number" min="0" step="0.1" placeholder="Б на 100 г" required>
+          <input name="fatPer100g" type="number" min="0" step="0.1" placeholder="Ж на 100 г" required>
+          <input name="kcalPer100g" type="number" min="0" step="1" placeholder="Ккал">
+          <input name="notes" placeholder="Заметки">
+          <button>Сохранить продукт</button>
+        </form>
+        <table>
+          <thead><tr><th>Название</th><th>Категория</th><th>У</th><th>Б</th><th>Ж</th><th></th></tr></thead>
+          <tbody id="productsTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="dishes" class="tab">
+      <header>
+        <h1>Блюда</h1>
+        <p>Минимальная версия: ручное блюдо с БЖУ на 100 г.</p>
+      </header>
+      <div class="panel">
+        <form id="dishForm" class="form-grid">
+          <input name="id" type="hidden">
+          <input name="name" placeholder="Название" required>
+          <input name="category" placeholder="Категория">
+          <input name="totalWeightG" type="number" min="1" step="1" value="100" placeholder="Вес блюда">
+          <input name="carbsPer100g" type="number" min="0" step="0.1" placeholder="У на 100 г" required>
+          <input name="proteinPer100g" type="number" min="0" step="0.1" placeholder="Б на 100 г" required>
+          <input name="fatPer100g" type="number" min="0" step="0.1" placeholder="Ж на 100 г" required>
+          <input name="kcalPer100g" type="number" min="0" step="1" placeholder="Ккал">
+          <button>Сохранить блюдо</button>
+        </form>
+        <table>
+          <thead><tr><th>Название</th><th>Категория</th><th>У</th><th>Б</th><th>Ж</th><th></th></tr></thead>
+          <tbody id="dishesTable"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="history" class="tab">
+      <header>
+        <h1>История</h1>
+        <p>Последние сохраненные приемы пищи.</p>
+      </header>
+      <div id="historyList" class="history"></div>
+    </section>
+
+    <section id="settings" class="tab">
+      <header>
+        <h1>Настройки</h1>
+        <p>Коэффициенты, по которым выполняется расчет.</p>
+      </header>
+      <div class="panel">
+        <form id="settingsForm" class="form-grid">
+          <input name="carbRatioGPerUnit" type="number" min="0.1" step="0.1" placeholder="ICR: г углеводов на 1 ед.">
+          <input name="insulinSensitivityMmolPerUnit" type="number" min="0.1" step="0.1" placeholder="ISF: ммоль/л на 1 ед.">
+          <input name="targetGlucoseMmolL" type="number" min="0.1" step="0.1" placeholder="Целевой сахар">
+          <select name="doseRoundingStep">
+            <option value="1">Округлять до 1 ед.</option>
+            <option value="0.5">Округлять до 0.5 ед.</option>
+            <option value="0.25">Округлять до 0.25 ед.</option>
+          </select>
+          <input name="carbsPerBreadUnit" type="number" min="1" step="1" placeholder="Углеводов в 1 ХЕ">
+          <label><input name="enableBreadUnits" type="checkbox"> Считать ХЕ</label>
+          <label><input name="subtractNegativeCorrectionAuto" type="checkbox"> Вычитать отрицательную коррекцию автоматически</label>
+          <button>Сохранить настройки</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
