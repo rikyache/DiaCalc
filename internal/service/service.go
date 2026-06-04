@@ -91,6 +91,9 @@ func (s *Service) SaveSettings(settings domain.Settings) (domain.Settings, error
 	if settings.CarbsPerBreadUnit <= 0 {
 		return settings, errors.New("carbs per bread unit must be greater than zero")
 	}
+	if settings.EnableProteinFatUnits && settings.ProteinFatUnitsPerInsulinUnit <= 0 {
+		return settings, errors.New("protein-fat units coefficient must be greater than zero")
+	}
 	return settings, s.Settings.Save(settings)
 }
 
@@ -115,6 +118,14 @@ func (s *Service) CalculateMeal(req CalculateMealRequest) (domain.Meal, error) {
 	}
 	nutrition := calc.SumNutrition(req.Items)
 	insulin := calc.CalculateInsulin(nutrition.CarbsG, req.GlucoseBeforeMmolL, settings)
+	var proteinFatUnits *float64
+	var proteinFatInsulin *float64
+	if settings.EnableProteinFatUnits {
+		pfu := calc.CalculateProteinFatUnits(nutrition.ProteinG, nutrition.FatG)
+		dose := calc.CalculateProteinFatDoseUnits(pfu, settings.ProteinFatUnitsPerInsulinUnit)
+		proteinFatUnits = &pfu
+		proteinFatInsulin = &dose
+	}
 	target := settings.TargetGlucoseMmolL
 	return domain.Meal{
 		EatenAt:                time.Now(),
@@ -126,7 +137,9 @@ func (s *Service) CalculateMeal(req CalculateMealRequest) (domain.Meal, error) {
 		TotalFatG:              nutrition.FatG,
 		TotalKcal:              nutrition.Kcal,
 		BreadUnits:             insulin.BreadUnits,
+		ProteinFatUnits:        proteinFatUnits,
 		InsulinFoodUnits:       insulin.FoodUnits,
+		InsulinProteinFatUnits: proteinFatInsulin,
 		InsulinCorrectionUnits: insulin.CorrectionUnits,
 		InsulinTotalRawUnits:   insulin.TotalRawUnits,
 		InsulinTotalUnits:      insulin.TotalUnits,

@@ -14,11 +14,13 @@ type NutritionTotal struct {
 }
 
 type InsulinResult struct {
-	FoodUnits       float64  `json:"foodUnits"`
-	CorrectionUnits float64  `json:"correctionUnits"`
-	TotalRawUnits   float64  `json:"totalRawUnits"`
-	TotalUnits      float64  `json:"totalUnits"`
-	BreadUnits      *float64 `json:"breadUnits"`
+	FoodUnits            float64  `json:"foodUnits"`
+	ProteinFatUnits      *float64 `json:"proteinFatUnits"`
+	ProteinFatDoseUnits  *float64 `json:"proteinFatDoseUnits"`
+	CorrectionUnits      float64  `json:"correctionUnits"`
+	TotalRawUnits        float64  `json:"totalRawUnits"`
+	TotalUnits           float64  `json:"totalUnits"`
+	BreadUnits           *float64 `json:"breadUnits"`
 }
 
 func NutritionForWeight(carbsPer100g, proteinPer100g, fatPer100g float64, kcalPer100g *float64, weightG float64) NutritionTotal {
@@ -82,6 +84,17 @@ func CalculateInsulin(totalCarbsG float64, glucoseBefore *float64, settings doma
 		result.BreadUnits = &bu
 	}
 	return result
+}
+
+func CalculateProteinFatUnits(proteinG, fatG float64) float64 {
+	return (proteinG*4 + fatG*9) / 100
+}
+
+func CalculateProteinFatDoseUnits(proteinFatUnits, proteinFatUnitsPerInsulinUnit float64) float64 {
+	if proteinFatUnitsPerInsulinUnit <= 0 {
+		return 0
+	}
+	return proteinFatUnits / proteinFatUnitsPerInsulinUnit
 }
 
 func RoundDose(units, step float64) float64 {

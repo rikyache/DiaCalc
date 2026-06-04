@@ -37,6 +37,8 @@ type Settings struct {
 	DoseRoundingStep               float64 `json:"doseRoundingStep"`
 	CarbsPerBreadUnit              float64 `json:"carbsPerBreadUnit"`
 	EnableBreadUnits               bool    `json:"enableBreadUnits"`
+	EnableProteinFatUnits          bool    `json:"enableProteinFatUnits"`
+	ProteinFatUnitsPerInsulinUnit  float64 `json:"proteinFatUnitsPerInsulinUnit"`
 	SubtractNegativeCorrectionAuto bool    `json:"subtractNegativeCorrectionAuto"`
 }
 
@@ -64,7 +66,9 @@ type Meal struct {
 	TotalFatG                float64    `json:"totalFatG"`
 	TotalKcal                *float64   `json:"totalKcal"`
 	BreadUnits               *float64   `json:"breadUnits"`
+	ProteinFatUnits          *float64   `json:"proteinFatUnits"`
 	InsulinFoodUnits         float64    `json:"insulinFoodUnits"`
+	InsulinProteinFatUnits   *float64   `json:"insulinProteinFatUnits"`
 	InsulinCorrectionUnits   float64    `json:"insulinCorrectionUnits"`
 	InsulinTotalUnits        float64    `json:"insulinTotalUnits"`
 	InsulinTotalRawUnits     float64    `json:"insulinTotalRawUnits"`

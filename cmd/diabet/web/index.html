@@ -181,7 +181,13 @@
             <input name="carbsPerBreadUnit" type="number" min="1" step="1">
             <small>Обычно используют 10 г или 12 г углеводов в одной хлебной единице.</small>
           </label>
+          <label class="field">
+            <span>Коэффициент для БЖЕ</span>
+            <input name="proteinFatUnitsPerInsulinUnit" type="number" min="0.1" step="0.1">
+            <small>Сколько белково-жировых единиц приходится на 1 единицу инсулина. БЖЕ считаются как калории из белков и жиров / 100.</small>
+          </label>
           <label class="check-field"><input name="enableBreadUnits" type="checkbox"> Показывать хлебные единицы в расчете</label>
+          <label class="check-field"><input name="enableProteinFatUnits" type="checkbox"> Показывать белково-жировые единицы отдельным расчетом</label>
           <label class="check-field"><input name="subtractNegativeCorrectionAuto" type="checkbox"> Автоматически вычитать отрицательную коррекцию, если сахар ниже цели</label>
           <button>Сохранить настройки</button>
         </form>

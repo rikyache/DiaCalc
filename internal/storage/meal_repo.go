@@ -24,8 +24,8 @@ func (r *MealRepo) Save(meal domain.Meal) error {
 
 	now := time.Now().Format(time.RFC3339)
 	_, err = tx.Exec(`
-INSERT INTO meals (id,eaten_at,glucose_before_mmol_l,target_glucose_mmol_l,total_carbs_g,total_protein_g,total_fat_g,total_kcal,bread_units,insulin_food_units,insulin_correction_units,insulin_total_units,insulin_total_raw_units,insulin_actual_units,notes,created_at,updated_at)
-VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+INSERT INTO meals (id,eaten_at,glucose_before_mmol_l,target_glucose_mmol_l,total_carbs_g,total_protein_g,total_fat_g,total_kcal,bread_units,protein_fat_units,insulin_food_units,insulin_protein_fat_units,insulin_correction_units,insulin_total_units,insulin_total_raw_units,insulin_actual_units,notes,created_at,updated_at)
+VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 		meal.ID,
 		meal.EatenAt.Format(time.RFC3339),
 		nullableFloat(meal.GlucoseBeforeMmolL),
@@ -35,7 +35,9 @@ VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
 		meal.TotalFatG,
 		nullableFloat(meal.TotalKcal),
 		nullableFloat(meal.BreadUnits),
+		nullableFloat(meal.ProteinFatUnits),
 		meal.InsulinFoodUnits,
+		nullableFloat(meal.InsulinProteinFatUnits),
 		meal.InsulinCorrectionUnits,
 		meal.InsulinTotalUnits,
 		meal.InsulinTotalRawUnits,
@@ -74,7 +76,7 @@ func (r *MealRepo) List(limit int) ([]domain.Meal, error) {
 	if limit <= 0 || limit > 200 {
 		limit = 50
 	}
-	rows, err := r.db.Query(`SELECT id,eaten_at,glucose_before_mmol_l,target_glucose_mmol_l,total_carbs_g,total_protein_g,total_fat_g,total_kcal,bread_units,insulin_food_units,insulin_correction_units,insulin_total_units,insulin_total_raw_units,insulin_actual_units,notes,created_at,updated_at FROM meals ORDER BY eaten_at DESC LIMIT ?`, limit)
+	rows, err := r.db.Query(`SELECT id,eaten_at,glucose_before_mmol_l,target_glucose_mmol_l,total_carbs_g,total_protein_g,total_fat_g,total_kcal,bread_units,protein_fat_units,insulin_food_units,insulin_protein_fat_units,insulin_correction_units,insulin_total_units,insulin_total_raw_units,insulin_actual_units,notes,created_at,updated_at FROM meals ORDER BY eaten_at DESC LIMIT ?`, limit)
 	if err != nil {
 		return nil, err
 	}
@@ -99,8 +101,8 @@ func (r *MealRepo) List(limit int) ([]domain.Meal, error) {
 func scanMeal(rows *sql.Rows) (domain.Meal, error) {
 	var meal domain.Meal
 	var eatenAt, created, updated string
-	var glucose, target, kcal, bu, actual sql.NullFloat64
-	err := rows.Scan(&meal.ID, &eatenAt, &glucose, &target, &meal.TotalCarbsG, &meal.TotalProteinG, &meal.TotalFatG, &kcal, &bu, &meal.InsulinFoodUnits, &meal.InsulinCorrectionUnits, &meal.InsulinTotalUnits, &meal.InsulinTotalRawUnits, &actual, &meal.Notes, &created, &updated)
+	var glucose, target, kcal, bu, bju, bjuInsulin, actual sql.NullFloat64
+	err := rows.Scan(&meal.ID, &eatenAt, &glucose, &target, &meal.TotalCarbsG, &meal.TotalProteinG, &meal.TotalFatG, &kcal, &bu, &bju, &meal.InsulinFoodUnits, &bjuInsulin, &meal.InsulinCorrectionUnits, &meal.InsulinTotalUnits, &meal.InsulinTotalRawUnits, &actual, &meal.Notes, &created, &updated)
 	if err != nil {
 		return meal, err
 	}
@@ -109,6 +111,8 @@ func scanMeal(rows *sql.Rows) (domain.Meal, error) {
 	meal.TargetGlucoseMmolL = scanNullableFloat(target)
 	meal.TotalKcal = scanNullableFloat(kcal)
 	meal.BreadUnits = scanNullableFloat(bu)
+	meal.ProteinFatUnits = scanNullableFloat(bju)
+	meal.InsulinProteinFatUnits = scanNullableFloat(bjuInsulin)
 	meal.InsulinActualUnits = scanNullableFloat(actual)
 	meal.CreatedAt = parseTime(created)
 	meal.UpdatedAt = parseTime(updated)

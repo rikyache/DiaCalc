@@ -25,7 +25,7 @@ func Open(path string) (*sql.DB, error) {
 }
 
 func migrate(db *sql.DB) error {
-	_, err := db.Exec(`
+	if _, err := db.Exec(`
 CREATE TABLE IF NOT EXISTS products (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
@@ -94,7 +94,39 @@ CREATE INDEX IF NOT EXISTS idx_products_search ON products(name, brand, category
 CREATE INDEX IF NOT EXISTS idx_dishes_search ON dishes(name, category);
 CREATE INDEX IF NOT EXISTS idx_meals_eaten_at ON meals(eaten_at);
 CREATE INDEX IF NOT EXISTS idx_meal_items_meal_id ON meal_items(meal_id);
-`)
+`); err != nil {
+		return err
+	}
+	if err := addColumnIfMissing(db, "meals", "protein_fat_units", "REAL"); err != nil {
+		return err
+	}
+	return addColumnIfMissing(db, "meals", "insulin_protein_fat_units", "REAL")
+}
+
+func addColumnIfMissing(db *sql.DB, table, column, definition string) error {
+	rows, err := db.Query(`PRAGMA table_info(` + table + `)`)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var cid int
+		var name, typ string
+		var notNull int
+		var defaultValue any
+		var pk int
+		if err := rows.Scan(&cid, &name, &typ, &notNull, &defaultValue, &pk); err != nil {
+			return err
+		}
+		if name == column {
+			return rows.Err()
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	_, err = db.Exec(`ALTER TABLE ` + table + ` ADD COLUMN ` + column + ` ` + definition)
 	return err
 }
 

@@ -56,3 +56,18 @@ func TestRoundDose(t *testing.T) {
 		t.Fatalf("expected 6.0, got %v", got)
 	}
 }
+
+func TestCalculateProteinFatUnits(t *testing.T) {
+	got := CalculateProteinFatUnits(20, 10)
+	want := 1.7
+	if got != want {
+		t.Fatalf("expected %v protein-fat units, got %v", want, got)
+	}
+}
+
+func TestCalculateProteinFatDoseUnits(t *testing.T) {
+	got := CalculateProteinFatDoseUnits(1.7, 2)
+	if got != 0.85 {
+		t.Fatalf("expected 0.85 units, got %v", got)
+	}
+}

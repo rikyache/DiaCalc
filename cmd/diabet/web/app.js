@@ -20,13 +20,14 @@ async function api(path, options = {}) {
 
 function formData(form) {
   const raw = Object.fromEntries(new FormData(form).entries());
-  for (const key of ["carbsPer100g", "proteinPer100g", "fatPer100g", "kcalPer100g", "totalWeightG", "carbRatioGPerUnit", "insulinSensitivityMmolPerUnit", "targetGlucoseMmolL", "doseRoundingStep", "carbsPerBreadUnit"]) {
+  for (const key of ["carbsPer100g", "proteinPer100g", "fatPer100g", "kcalPer100g", "totalWeightG", "carbRatioGPerUnit", "insulinSensitivityMmolPerUnit", "targetGlucoseMmolL", "doseRoundingStep", "carbsPerBreadUnit", "proteinFatUnitsPerInsulinUnit"]) {
     if (key in raw) raw[key] = raw[key] === "" ? null : Number(raw[key]);
   }
   for (const key of ["proteinPer100g", "fatPer100g"]) {
     if (key in raw && raw[key] === null) raw[key] = 0;
   }
   if ("enableBreadUnits" in form.elements) raw.enableBreadUnits = form.elements.enableBreadUnits.checked;
+  if ("enableProteinFatUnits" in form.elements) raw.enableProteinFatUnits = form.elements.enableProteinFatUnits.checked;
   if ("subtractNegativeCorrectionAuto" in form.elements) raw.subtractNegativeCorrectionAuto = form.elements.subtractNegativeCorrectionAuto.checked;
   if (raw.kcalPer100g === null) raw.kcalPer100g = null;
   return raw;
@@ -123,7 +124,9 @@ function renderTotals(meal) {
     <div class="metric"><span>Углеводы</span><strong>${fmt(meal.totalCarbsG)} г</strong></div>
     <div class="metric"><span>Белки / жиры</span><strong>${fmt(meal.totalProteinG)} / ${fmt(meal.totalFatG)} г</strong></div>
     <div class="metric"><span>Хлебные единицы</span><strong>${fmt(meal.breadUnits)}</strong></div>
+    <div class="metric"><span>Белково-жировые единицы</span><strong>${fmt(meal.proteinFatUnits)}</strong></div>
     <div class="metric"><span>Инсулин на еду</span><strong>${fmt(meal.insulinFoodUnits, 2)} ед.</strong></div>
+    <div class="metric"><span>Инсулин на БЖЕ</span><strong>${fmt(meal.insulinProteinFatUnits, 2)} ед.</strong></div>
     <div class="metric"><span>Коррекция</span><strong>${fmt(meal.insulinCorrectionUnits, 2)} ед.</strong></div>
     <div class="metric"><span>Итого</span><strong>${fmt(meal.insulinTotalUnits, 2)} ед.</strong></div>`;
 }
@@ -134,7 +137,7 @@ async function renderHistory() {
   list.innerHTML = meals.map(m => `
     <article class="history-card">
       <h3>${new Date(m.eatenAt).toLocaleString()}</h3>
-      <p>У: ${fmt(m.totalCarbsG)} г, Б: ${fmt(m.totalProteinG)} г, Ж: ${fmt(m.totalFatG)} г, инсулин: ${fmt(m.insulinTotalUnits, 2)} ед.</p>
+      <p>У: ${fmt(m.totalCarbsG)} г, Б: ${fmt(m.totalProteinG)} г, Ж: ${fmt(m.totalFatG)} г, БЖЕ: ${fmt(m.proteinFatUnits)}, инсулин: ${fmt(m.insulinTotalUnits, 2)} ед.</p>
       <ul>${m.items.map(i => `<li>${escapeHtml(i.nameSnapshot)} - ${fmt(i.weightG, 0)} г</li>`).join("")}</ul>
       <div class="row"><button class="secondary" onclick="repeatMeal('${m.id}')">Повторить</button></div>
     </article>`).join("");
