@@ -233,6 +233,13 @@ function addSelectedItem() {
   const { type, item } = selectedSource();
   if (!item) return;
   const weight = Number(document.getElementById("itemWeight").value || 100);
+  const existing = state.mealItems.find(x => x.sourceType === type && x.sourceId === item.id);
+  if (existing) {
+    existing.weightG += weight;
+    state.lastMeal = null;
+    renderMeal();
+    return;
+  }
   state.mealItems.push({
     sourceType: type,
     sourceId: item.id,

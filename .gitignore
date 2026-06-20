@@ -1,5 +1,12 @@
 .idea/
 data/
+.gocache/
+dist/
+build/
+release/
+docs/
 *.db
 *.db-shm
 *.db-wal
+*.exe
+*.log
