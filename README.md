@@ -1,97 +1,97 @@
 # DiaCalc
 
-DiaCalc is a local nutrition and insulin calculation helper for Windows. It is built as a small Go application with an embedded web interface and a local SQLite database.
+DiaCalc — локальный помощник для расчёта питания и инсулина под Windows. Приложение написано на Go, использует встроенный веб-интерфейс и хранит данные в локальной базе SQLite.
 
-The project is currently an early beta/MVP. It is suitable for testing the workflow, validating calculations and collecting feedback, but it is not a certified medical device.
+Проект находится на стадии ранней beta/MVP. Он подходит для тестирования сценариев работы, проверки расчётов и сбора обратной связи, но не является сертифицированным медицинским изделием.
 
-## Important Disclaimer
+## Важное предупреждение
 
-DiaCalc does not provide medical advice and does not replace a doctor, diabetes educator or certified medical device. All calculations are based on coefficients entered by the user. Always verify doses independently and follow the treatment plan agreed with your healthcare professional.
+DiaCalc не предоставляет медицинских рекомендаций и не заменяет врача, специалиста по диабету или сертифицированное медицинское устройство. Все расчёты основаны на коэффициентах, заданных пользователем. Всегда проверяйте дозу самостоятельно и следуйте плану лечения, согласованному с медицинским специалистом.
 
-## Current Features
+## Возможности
 
-- Local SQLite database.
-- Product catalog with search, categories, create/edit/delete and JSON import.
-- Manual dishes with nutrition values per 100 g.
-- Meal calculator by weight.
-- Carbs, protein, fat, bread units and protein-fat units.
-- Insulin calculation for food and glucose correction.
-- Configurable ICR, ISF, target glucose, rounding step, bread units and protein-fat units.
-- Meal history with repeat and delete actions.
-- JSON export of local data through `/api/export`.
+- Локальная база данных SQLite.
+- Каталог продуктов с поиском, категориями, созданием, редактированием, удалением и импортом из JSON.
+- Добавление блюд с пищевой ценностью на 100 г.
+- Расчёт приёма пищи по весу продуктов.
+- Подсчёт углеводов, белков, жиров, хлебных единиц и белково-жировых единиц.
+- Расчёт инсулина на еду и коррекцию глюкозы.
+- Настройка углеводного коэффициента, чувствительности к инсулину, целевой глюкозы, шага округления, хлебных и белково-жировых единиц.
+- История приёмов пищи с повторением и удалением записей.
+- Экспорт локальных данных в JSON через `/api/export`.
 
-## Run Locally
+## Локальный запуск
 
-Requirements:
+Требования:
 
-- Go 1.23+
-- Windows is the primary target
+- Go 1.23 или новее;
+- основная целевая платформа — Windows.
 
-Run:
+Запуск:
 
 ```powershell
 go run ./cmd/diacalc
 ```
 
-Open:
+После запуска откройте:
 
 ```text
 http://127.0.0.1:4787
 ```
 
-The SQLite database is created automatically:
+База данных SQLite будет автоматически создана по адресу:
 
 ```text
 data/diacalc.db
 ```
 
-## Build Windows Executable
+## Сборка для Windows
 
 ```powershell
 .\scripts\build-windows.ps1
 ```
 
-The executable is written to:
+Готовый исполняемый файл будет создан здесь:
 
 ```text
 dist/diacalc.exe
 ```
 
-## Test
+## Тестирование
 
 ```powershell
 go test ./...
 ```
 
-If Go cache permissions are restricted on your machine, set `GOCACHE` to a local folder before running tests:
+Если в системе ограничены права на стандартный каталог кеша Go, укажите локальный `GOCACHE`:
 
 ```powershell
 $env:GOCACHE = "$PWD\.gocache"
 go test ./...
 ```
 
-## Data Backup
+## Резервное копирование данных
 
-Open this URL while the app is running:
+При запущенном приложении откройте:
 
 ```text
 http://127.0.0.1:4787/api/export
 ```
 
-Save the JSON output as a backup. Full restore is planned but not implemented yet.
+Сохраните полученный JSON как резервную копию. Полное восстановление данных пока не реализовано.
 
-## Roadmap Before Wider Release
+## Планы развития
 
-- Composite dishes from ingredients.
-- Full JSON backup restore.
-- CSV export for meal history.
-- CSV product import.
-- Date filters for history.
-- UUID/ULID identifiers instead of timestamp-based IDs.
-- Extract database migrations from `internal/storage/db.go`.
-- Service/storage tests.
-- Desktop shell and installer.
+- Составные блюда из ингредиентов.
+- Полное восстановление из резервной копии JSON.
+- Экспорт истории приёмов пищи в CSV.
+- Импорт продуктов из CSV.
+- Фильтрация истории по датам.
+- Переход на UUID/ULID вместо идентификаторов на основе времени.
+- Вынос миграций базы данных из `internal/storage/db.go`.
+- Тесты сервисного слоя и хранилища.
+- Оболочка настольного приложения и установщик.
 
-## License
+## Лицензия
 
-MIT. See [LICENSE](LICENSE).
+Проект распространяется по лицензии MIT. Полный текст находится в файле [LICENSE](LICENSE).
